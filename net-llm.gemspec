@@ -8,13 +8,11 @@ Gem::Specification.new do |spec|
   spec.authors = ["mo khan"]
   spec.email = ["mo@mokhan.ca"]
 
-  spec.summary = "TODO: Write a short summary, because RubyGems requires one."
-  spec.description = "TODO: Write a longer description or delete this line."
+  spec.summary = "Ruby client for OpenAI, Ollama, and Anthropic LLM APIs"
+  spec.description = "A minimal Ruby gem providing interfaces to connect to OpenAI, Ollama, and Anthropic (Claude) LLM APIs"
   spec.homepage = "https://github.com/xlgmokha/net-llm"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
-
-  spec.metadata["allowed_push_host"] = "TODO: Set to your gem server 'https://example.com'"
   spec.metadata["homepage_uri"] = spec.homepage
   spec.metadata["source_code_uri"] = "https://github.com/xlgmokha/net-llm"
   spec.metadata["changelog_uri"] = "https://github.com/xlgmokha/net-llm/blob/main/CHANGELOG.md"

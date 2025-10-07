@@ -1,28 +1,84 @@
 # Net::Llm
 
-TODO: Delete this and the text below, and describe your gem
-
-Welcome to your new gem! In this directory, you'll find the files you need to be able to package up your Ruby library into a gem. Put your Ruby code in the file `lib/net/llm`. To experiment with that code, run `bin/console` for an interactive prompt.
+A minimal Ruby gem providing interfaces to connect to OpenAI, Ollama, and Anthropic (Claude) LLM APIs.
 
 ## Installation
-
-TODO: Replace `UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG` with your gem name right after releasing it to RubyGems.org. Please do not do it earlier due to security reasons. Alternatively, replace this section with instructions to install your gem from git if you don't plan to release to RubyGems.org.
 
 Install the gem and add to the application's Gemfile by executing:
 
 ```bash
-bundle add UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
+bundle add net-llm
 ```
 
 If bundler is not being used to manage dependencies, install the gem by executing:
 
 ```bash
-gem install UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
+gem install net-llm
 ```
 
 ## Usage
 
-TODO: Write usage instructions here
+### OpenAI
+
+```ruby
+require 'net/llm'
+
+client = Net::Llm::OpenAI.new(
+  api_key: ENV['OPENAI_API_KEY'],
+  model: 'gpt-4o-mini'
+)
+
+messages = [
+  { role: 'user', content: 'Hello!' }
+]
+
+response = client.chat(messages, [])
+puts response.dig('choices', 0, 'message', 'content')
+```
+
+#### Custom Base URL
+
+```ruby
+client = Net::Llm::OpenAI.new(
+  api_key: ENV['OPENAI_API_KEY'],
+  base_url: 'https://custom-openai-compatible-api.com/v1',
+  model: 'gpt-4o-mini'
+)
+```
+
+#### With Tools
+
+```ruby
+tools = [
+  {
+    type: 'function',
+    function: {
+      name: 'get_weather',
+      description: 'Get current weather',
+      parameters: {
+        type: 'object',
+        properties: {
+          location: { type: 'string' }
+        },
+        required: ['location']
+      }
+    }
+  }
+]
+
+response = client.chat(messages, tools)
+```
+
+## API Coverage
+
+### OpenAI
+- `/v1/chat/completions` (with tools support)
+
+### Ollama
+Coming soon
+
+### Anthropic (Claude)
+Coming soon
 
 ## Development
 
