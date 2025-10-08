@@ -10,5 +10,12 @@ require "json"
 module Net
   module Llm
     class Error < StandardError; end
+
+    def self.http
+      @http ||= Net::Hippie::Client.new(
+        read_timeout: 3600,
+        open_timeout: 10
+      )
+    end
   end
 end

@@ -3,11 +3,12 @@
 module Net
   module Llm
     class Ollama
-      attr_reader :host, :model
+      attr_reader :host, :model, :http
 
-      def initialize(host: "localhost:11434", model: "llama2")
+      def initialize(host: "localhost:11434", model: "llama2", http: Net::Llm.http)
         @host = host
         @model = model
+        @http = http
       end
 
       def chat(messages, &block)
@@ -40,7 +41,7 @@ module Net
 
       def tags
         url = build_url("/api/tags")
-        response = client.get(url)
+        response = http.get(url)
         handle_response(response)
       end
 
@@ -57,12 +58,8 @@ module Net
         "#{base}#{path}"
       end
 
-      def client
-        @client ||= Net::Hippie::Client.new(read_timeout: 3600, open_timeout: 10)
-      end
-
       def post_request(url, payload)
-        response = client.post(url, body: payload)
+        response = http.post(url, body: payload)
         handle_response(response)
       end
 
@@ -72,7 +69,7 @@ module Net
       end
 
       def stream_request(url, payload, &block)
-        client.post(url, body: payload) do |response|
+        http.post(url, body: payload) do |response|
           raise "HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
 
           buffer = ""

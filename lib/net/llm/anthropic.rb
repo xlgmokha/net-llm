@@ -3,11 +3,12 @@
 module Net
   module Llm
     class Anthropic
-      attr_reader :api_key, :model
+      attr_reader :api_key, :model, :http
 
-      def initialize(api_key:, model: "claude-3-5-sonnet-20241022")
+      def initialize(api_key:, model: "claude-3-5-sonnet-20241022", http: Net::Llm.http)
         @api_key = api_key
         @model = model
+        @http = http
       end
 
       def messages(messages, system: nil, max_tokens: 1024, tools: nil, &block)
@@ -35,11 +36,7 @@ module Net
         payload
       end
 
-      def client
-        @client ||= Net::Hippie::Client.new(read_timeout: 3600, open_timeout: 10)
-      end
-
-      def anthropic_headers
+      def headers
         {
           "x-api-key" => api_key,
           "anthropic-version" => "2023-06-01"
@@ -47,8 +44,7 @@ module Net
       end
 
       def post_request(url, payload)
-        response = client.post(url, headers: anthropic_headers, body: payload)
-        handle_response(response)
+        handle_response(http.post(url, headers: headers, body: payload))
       end
 
       def handle_response(response)
@@ -57,7 +53,7 @@ module Net
       end
 
       def stream_request(url, payload, &block)
-        client.post(url, headers: anthropic_headers, body: payload) do |response|
+        http.post(url, headers: headers, body: payload) do |response|
           raise "HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
 
           buffer = ""
