@@ -10,6 +10,5 @@ require "json"
 module Net
   module Llm
     class Error < StandardError; end
-    DEFAULT_TIMEOUT = 60 * 2
   end
 end
