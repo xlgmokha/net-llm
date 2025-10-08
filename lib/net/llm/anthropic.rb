@@ -48,8 +48,11 @@ module Net
       end
 
       def handle_response(response)
-        raise "HTTP #{response.code}: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
-        JSON.parse(response.body)
+        if response.is_a?(Net::HTTPSuccess)
+          JSON.parse(response.body)
+        else
+          { "code" => response.code, "body" => response.body }
+        end
       end
 
       def stream_request(url, payload, &block)

@@ -81,7 +81,9 @@ RSpec.describe Net::Llm::Anthropic do
         stub_request(:post, "https://api.anthropic.com/v1/messages")
           .to_return(status: 401, body: "Unauthorized")
 
-        expect { client.messages(messages) }.to raise_error(/HTTP 401/)
+        result = client.messages(messages)
+        expect(result["code"]).to eq("401")
+        expect(result["body"]).to eq("Unauthorized")
       end
     end
 

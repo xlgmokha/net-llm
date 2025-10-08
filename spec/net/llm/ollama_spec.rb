@@ -57,7 +57,9 @@ RSpec.describe Net::Llm::Ollama do
         stub_request(:post, "http://localhost:11434/api/chat")
           .to_return(status: 500, body: "Server error")
 
-        expect { client.chat(messages) }.to raise_error(/HTTP 500/)
+        result = client.chat(messages)
+        expect(result["code"]).to eq("500")
+        expect(result["body"]).to eq("Server error")
       end
     end
 
