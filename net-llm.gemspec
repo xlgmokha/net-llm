@@ -31,6 +31,6 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
 
   spec.add_dependency "json", "~> 2.0"
+  spec.add_dependency "net-hippie", "~> 1.0"
   spec.add_dependency "uri", "~> 1.0"
-  spec.add_dependency "net-http", "~> 0.6"
 end

@@ -3,7 +3,7 @@ PATH
   specs:
     net-llm (0.3.0)
       json (~> 2.0)
-      net-http (~> 0.6)
+      net-hippie (~> 1.0)
       uri (~> 1.0)
 
 GEM
@@ -74,7 +74,6 @@ PLATFORMS
 
 DEPENDENCIES
   irb
-  net-hippie (~> 1.4)
   net-llm!
   rake (~> 13.0)
   rspec (~> 3.0)
