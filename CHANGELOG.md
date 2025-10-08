@@ -1,6 +1,6 @@
 ## [Unreleased]
 
-## [0.2.0] - TBD
+## [0.2.0] - 2025-10-08
 
 - Add Ollama provider with streaming support
   - `/api/chat` endpoint with streaming
