@@ -69,16 +69,124 @@ tools = [
 response = client.chat(messages, tools)
 ```
 
+### Ollama
+
+```ruby
+require 'net/llm'
+
+client = Net::Llm::Ollama.new(
+  host: 'localhost:11434',
+  model: 'gpt-oss:latest'
+)
+
+messages = [
+  { role: 'user', content: 'Hello!' }
+]
+
+response = client.chat(messages)
+puts response['message']['content']
+```
+
+#### Streaming
+
+```ruby
+client.chat(messages) do |chunk|
+  print chunk.dig('message', 'content')
+end
+```
+
+#### Generate
+
+```ruby
+response = client.generate('Write a haiku')
+puts response['response']
+
+client.generate('Write a haiku') do |chunk|
+  print chunk['response']
+end
+```
+
+#### Other Endpoints
+
+```ruby
+client.embeddings('Hello world')
+client.tags
+client.show('llama2')
+```
+
+### Anthropic (Claude)
+
+```ruby
+require 'net/llm'
+
+client = Net::Llm::Anthropic.new(
+  api_key: ENV['ANTHROPIC_API_KEY'],
+  model: 'claude-3-5-sonnet-20241022'
+)
+
+messages = [
+  { role: 'user', content: 'Hello!' }
+]
+
+response = client.messages(messages)
+puts response.dig('content', 0, 'text')
+```
+
+#### With System Prompt
+
+```ruby
+response = client.messages(
+  messages,
+  system: 'You are a helpful assistant'
+)
+```
+
+#### Streaming
+
+```ruby
+client.messages(messages) do |event|
+  if event['type'] == 'content_block_delta'
+    print event.dig('delta', 'text')
+  end
+end
+```
+
+#### With Tools
+
+```ruby
+tools = [
+  {
+    name: 'get_weather',
+    description: 'Get current weather',
+    input_schema: {
+      type: 'object',
+      properties: {
+        location: { type: 'string' }
+      },
+      required: ['location']
+    }
+  }
+]
+
+response = client.messages(messages, tools: tools)
+```
+
 ## API Coverage
 
 ### OpenAI
 - `/v1/chat/completions` (with tools support)
+- `/v1/models`
+- `/v1/embeddings`
 
 ### Ollama
-Coming soon
+- `/api/chat` (with streaming)
+- `/api/generate` (with streaming)
+- `/api/embed`
+- `/api/tags`
+- `/api/show`
 
 ### Anthropic (Claude)
-Coming soon
+- `/v1/messages` (with streaming and tools)
 
 ## Development
 
