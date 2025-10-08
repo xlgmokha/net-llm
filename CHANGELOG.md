@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+## [0.3.1] - 2025-10-08
+### Fixed
+- Added missing net-hippie runtime dependency to gemspec
+
 ## [0.3.0] - 2025-10-08
 ### Changed
 - Refactored all providers to use net-hippie HTTP client

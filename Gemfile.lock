@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    net-llm (0.3.0)
+    net-llm (0.3.1)
       json (~> 2.0)
       net-hippie (~> 1.0)
       uri (~> 1.0)
