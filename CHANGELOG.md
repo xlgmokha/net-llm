@@ -1,5 +1,14 @@
 ## [Unreleased]
 
+## [0.3.0] - 2025-10-08
+### Changed
+- Refactored all providers to use net-hippie HTTP client
+- Reduced code duplication across providers
+- Improved error handling consistency
+
+### Added
+- Added net-hippie dependency for cleaner HTTP interactions
+
 ## [0.2.0] - 2025-10-08
 
 - Add Ollama provider with streaming support

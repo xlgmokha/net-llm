@@ -11,13 +11,13 @@ module Net
       end
 
       def messages(messages, system: nil, max_tokens: 1024, tools: nil, &block)
-        uri = URI("https://api.anthropic.com/v1/messages")
+        url = "https://api.anthropic.com/v1/messages"
         payload = build_payload(messages, system, max_tokens, tools, block_given?)
 
         if block_given?
-          stream_request(uri, payload, &block)
+          stream_request(url, payload, &block)
         else
-          post_request(uri, payload)
+          post_request(url, payload)
         end
       end
 
@@ -35,51 +35,43 @@ module Net
         payload
       end
 
-      def post_request(uri, payload)
-        http = Net::HTTP.new(uri.hostname, uri.port)
-        http.use_ssl = true
+      def client
+        @client ||= Net::Hippie::Client.new(read_timeout: 3600, open_timeout: 10)
+      end
 
-        request = Net::HTTP::Post.new(uri)
-        request["x-api-key"] = api_key
-        request["anthropic-version"] = "2023-06-01"
-        request["Content-Type"] = "application/json"
-        request.body = payload.to_json
+      def anthropic_headers
+        {
+          "x-api-key" => api_key,
+          "anthropic-version" => "2023-06-01"
+        }
+      end
 
-        response = http.start { |h| h.request(request) }
+      def post_request(url, payload)
+        response = client.post(url, headers: anthropic_headers, body: payload)
+        handle_response(response)
+      end
+
+      def handle_response(response)
         raise "HTTP #{response.code}: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
         JSON.parse(response.body)
       end
 
-      def stream_request(uri, payload, &block)
-        http = Net::HTTP.new(uri.hostname, uri.port)
-        http.use_ssl = true
-        http.read_timeout = 3600
+      def stream_request(url, payload, &block)
+        client.post(url, headers: anthropic_headers, body: payload) do |response|
+          raise "HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
 
-        request = Net::HTTP::Post.new(uri)
-        request["x-api-key"] = api_key
-        request["anthropic-version"] = "2023-06-01"
-        request["Content-Type"] = "application/json"
-        request.body = payload.to_json
+          buffer = ""
+          response.read_body do |chunk|
+            buffer += chunk
 
-        http.start do |h|
-          h.request(request) do |response|
-            unless response.is_a?(Net::HTTPSuccess)
-              raise "HTTP #{response.code}: #{response.body}"
-            end
+            while (event = extract_sse_event(buffer))
+              next if event[:data].nil? || event[:data].empty?
+              next if event[:data] == "[DONE]"
 
-            buffer = ""
-            response.read_body do |chunk|
-              buffer += chunk
+              json = JSON.parse(event[:data])
+              block.call(json)
 
-              while (event = extract_sse_event(buffer))
-                next if event[:data].nil? || event[:data].empty?
-                next if event[:data] == "[DONE]"
-
-                json = JSON.parse(event[:data])
-                block.call(json)
-
-                break if json["type"] == "message_stop"
-              end
+              break if json["type"] == "message_stop"
             end
           end
         end

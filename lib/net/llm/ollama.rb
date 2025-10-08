@@ -11,103 +11,81 @@ module Net
       end
 
       def chat(messages, &block)
-        uri = build_uri("/api/chat")
+        url = build_url("/api/chat")
         payload = { model: model, messages: messages, stream: block_given? }
 
         if block_given?
-          stream_request(uri, payload, &block)
+          stream_request(url, payload, &block)
         else
-          post_request(uri, payload)
+          post_request(url, payload)
         end
       end
 
       def generate(prompt, &block)
-        uri = build_uri("/api/generate")
+        url = build_url("/api/generate")
         payload = { model: model, prompt: prompt, stream: block_given? }
 
         if block_given?
-          stream_request(uri, payload, &block)
+          stream_request(url, payload, &block)
         else
-          post_request(uri, payload)
+          post_request(url, payload)
         end
       end
 
       def embeddings(input)
-        uri = build_uri("/api/embed")
+        url = build_url("/api/embed")
         payload = { model: model, input: input }
-        post_request(uri, payload)
+        post_request(url, payload)
       end
 
       def tags
-        uri = build_uri("/api/tags")
-        get_request(uri)
+        url = build_url("/api/tags")
+        response = client.get(url)
+        handle_response(response)
       end
 
       def show(name)
-        uri = build_uri("/api/show")
+        url = build_url("/api/show")
         payload = { name: name }
-        post_request(uri, payload)
+        post_request(url, payload)
       end
 
       private
 
-      def build_uri(path)
+      def build_url(path)
         base = host.start_with?("http://", "https://") ? host : "http://#{host}"
-        URI("#{base}#{path}")
+        "#{base}#{path}"
       end
 
-      def get_request(uri)
-        http = Net::HTTP.new(uri.hostname, uri.port)
-        http.use_ssl = uri.scheme == "https"
-        request = Net::HTTP::Get.new(uri)
-        request["Accept"] = "application/json"
+      def client
+        @client ||= Net::Hippie::Client.new(read_timeout: 3600, open_timeout: 10)
+      end
 
-        response = http.start { |h| h.request(request) }
+      def post_request(url, payload)
+        response = client.post(url, body: payload)
+        handle_response(response)
+      end
+
+      def handle_response(response)
         raise "HTTP #{response.code}: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
         JSON.parse(response.body)
       end
 
-      def post_request(uri, payload)
-        http = Net::HTTP.new(uri.hostname, uri.port)
-        http.use_ssl = uri.scheme == "https"
-        request = Net::HTTP::Post.new(uri)
-        request["Accept"] = "application/json"
-        request["Content-Type"] = "application/json"
-        request.body = payload.to_json
+      def stream_request(url, payload, &block)
+        client.post(url, body: payload) do |response|
+          raise "HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
 
-        response = http.start { |h| h.request(request) }
-        raise "HTTP #{response.code}: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
-        JSON.parse(response.body)
-      end
+          buffer = ""
+          response.read_body do |chunk|
+            buffer += chunk
 
-      def stream_request(uri, payload, &block)
-        http = Net::HTTP.new(uri.hostname, uri.port)
-        http.use_ssl = uri.scheme == "https"
-        http.read_timeout = 3600
+            while (message = extract_message(buffer))
+              next if message.empty?
 
-        request = Net::HTTP::Post.new(uri)
-        request["Accept"] = "application/json"
-        request["Content-Type"] = "application/json"
-        request.body = payload.to_json
+              json = JSON.parse(message)
+              block.call(json)
 
-        http.start do |h|
-          h.request(request) do |response|
-            unless response.is_a?(Net::HTTPSuccess)
-              raise "HTTP #{response.code}: #{response.body}"
-            end
-
-            buffer = ""
-            response.read_body do |chunk|
-              buffer += chunk
-
-              while (message = extract_message(buffer))
-                next if message.empty?
-
-                json = JSON.parse(message)
-                block.call(json)
-
-                break if json["done"]
-              end
+              break if json["done"]
             end
           end
         end
