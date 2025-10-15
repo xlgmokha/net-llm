@@ -87,6 +87,29 @@ response = client.chat(messages)
 puts response['message']['content']
 ```
 
+#### With Tools
+
+```ruby
+tools = [
+  {
+    type: 'function',
+    function: {
+      name: 'get_weather',
+      description: 'Get current weather',
+      parameters: {
+        type: 'object',
+        properties: {
+          location: { type: 'string' }
+        },
+        required: ['location']
+      }
+    }
+  }
+]
+
+response = client.chat(messages, tools)
+```
+
 #### Streaming
 
 ```ruby
@@ -195,7 +218,7 @@ Streaming methods still raise exceptions on HTTP errors.
 - `/v1/embeddings`
 
 ### Ollama
-- `/api/chat` (with streaming)
+- `/api/chat` (with streaming and tools)
 - `/api/generate` (with streaming)
 - `/api/embed`
 - `/api/tags`

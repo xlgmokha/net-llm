@@ -61,6 +61,52 @@ RSpec.describe Net::Llm::Ollama do
         expect(result["code"]).to eq("500")
         expect(result["body"]).to eq("Server error")
       end
+
+      it "includes tools in request when provided" do
+        tools = [{
+          type: "function",
+          function: {
+            name: "get_weather",
+            description: "Get weather for a city",
+            parameters: {
+              type: "object",
+              properties: {
+                city: { type: "string" }
+              },
+              required: ["city"]
+            }
+          }
+        }]
+        response_body = { message: { content: "Weather data", tool_calls: [] }, done: true }.to_json
+
+        stub_request(:post, "http://localhost:11434/api/chat")
+          .with(
+            body: hash_including(
+              model: "llama2",
+              messages: messages,
+              tools: tools,
+              stream: false
+            )
+          )
+          .to_return(status: 200, body: response_body)
+
+        result = client.chat(messages, tools)
+        expect(result["message"]["content"]).to eq("Weather data")
+      end
+
+      it "omits tools from request when empty array provided" do
+        stub_request(:post, "http://localhost:11434/api/chat")
+          .with { |req|
+            body = JSON.parse(req.body)
+            body["model"] == "llama2" &&
+            body["stream"] == false &&
+            !body.key?("tools")
+          }
+          .to_return(status: 200, body: { message: { content: "Hi" }, done: true }.to_json)
+
+        result = client.chat(messages, [])
+        expect(result["message"]["content"]).to eq("Hi")
+      end
     end
 
     context "with streaming" do
@@ -83,6 +129,44 @@ RSpec.describe Net::Llm::Ollama do
         expect(results[0]["message"]["content"]).to eq("H")
         expect(results[1]["message"]["content"]).to eq("i")
         expect(results[2]["done"]).to eq(true)
+      end
+
+      it "includes tools in streaming request when provided" do
+        tools = [{
+          type: "function",
+          function: {
+            name: "get_weather",
+            description: "Get weather for a city",
+            parameters: {
+              type: "object",
+              properties: {
+                city: { type: "string" }
+              }
+            }
+          }
+        }]
+        chunks = [
+          { message: { content: "Checking weather" }, done: false }.to_json,
+          { message: { content: "" }, done: true }.to_json
+        ]
+        response_body = chunks.join("\n") + "\n"
+
+        stub_request(:post, "http://localhost:11434/api/chat")
+          .with(
+            body: hash_including(
+              model: "llama2",
+              messages: messages,
+              tools: tools,
+              stream: true
+            )
+          )
+          .to_return(status: 200, body: response_body)
+
+        results = []
+        client.chat(messages, tools) { |chunk| results << chunk }
+
+        expect(results.size).to eq(2)
+        expect(results[0]["message"]["content"]).to eq("Checking weather")
       end
     end
   end

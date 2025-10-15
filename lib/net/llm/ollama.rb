@@ -11,9 +11,10 @@ module Net
         @http = http
       end
 
-      def chat(messages, &block)
+      def chat(messages, tools = [], &block)
         url = build_url("/api/chat")
         payload = { model: model, messages: messages, stream: block_given? }
+        payload[:tools] = tools unless tools.empty?
 
         if block_given?
           stream_request(url, payload, &block)

@@ -1,5 +1,16 @@
 ## [Unreleased]
 
+## [0.4.0] - 2025-10-15
+### Added
+- Added tool/function calling support to Ollama provider
+- Ollama `chat` method now accepts optional `tools` parameter matching OpenAI signature
+- Tools work in both streaming and non-streaming modes
+- Added comprehensive test coverage for tool functionality
+
+### Changed
+- Updated README with Ollama tools example
+- Updated API coverage documentation
+
 ## [0.3.1] - 2025-10-08
 ### Fixed
 - Added missing net-hippie runtime dependency to gemspec
