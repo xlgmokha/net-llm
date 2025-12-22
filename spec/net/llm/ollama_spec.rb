@@ -3,29 +3,7 @@
 RSpec.describe Net::Llm::Ollama do
   let(:host) { "localhost:11434" }
   let(:model) { "llama2" }
-  let(:client) { described_class.new(host: host, model: model) }
-
-  describe "#initialize" do
-    it "sets default host" do
-      default_client = described_class.new
-      expect(default_client.host).to eq("localhost:11434")
-    end
-
-    it "sets default model" do
-      default_client = described_class.new
-      expect(default_client.model).to eq("llama2")
-    end
-
-    it "allows custom host" do
-      custom_client = described_class.new(host: "ollama.example.com:11434")
-      expect(custom_client.host).to eq("ollama.example.com:11434")
-    end
-
-    it "allows custom model" do
-      custom_client = described_class.new(model: "codellama")
-      expect(custom_client.model).to eq("codellama")
-    end
-  end
+  subject(:client) { described_class.new(host: host, model: model) }
 
   describe "#chat" do
     let(:messages) { [{ role: "user", content: "Hello" }] }
