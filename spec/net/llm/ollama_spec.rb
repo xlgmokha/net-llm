@@ -141,28 +141,16 @@ RSpec.describe Net::Llm::Ollama do
   end
 
   describe "#generate" do
-    let(:prompt) { "Write a poem" }
-
     context "without streaming" do
-      let(:response_body) { { response: "Roses are red", done: true }.to_json }
+      it "POST /api/generate", :vcr do
+        result = client.generate("Write a poem")
 
-      it "makes a POST request to /api/generate" do
-        stub_request(:post, "http://localhost:11434/api/generate")
-          .with(
-            headers: {
-              "Accept" => "application/json",
-              "Content-Type" => "application/json"
-            },
-            body: hash_including(
-              model: "gpt-oss",
-              prompt: prompt,
-              stream: false
-            )
-          )
-            .to_return(status: 200, body: response_body)
-
-          result = client.generate(prompt)
-          expect(result["response"]).to eq("Roses are red")
+        expect(result["context"]).to_not be_empty
+        expect(result["created_at"]).to_not be_empty
+        expect(result["done"]).to be(true)
+        expect(result["done_reason"]).to eq("stop")
+        expect(result["model"]).to eq("gpt-oss")
+        expect(result["response"]).to start_with("**Silicon Leaves**")
       end
     end
 
@@ -179,7 +167,7 @@ RSpec.describe Net::Llm::Ollama do
           .to_return(status: 200, body: response_body)
 
         results = []
-        client.generate(prompt) { |chunk| results << chunk }
+        client.generate("Write a poem") { |chunk| results << chunk }
 
         expect(results.size).to eq(2)
         expect(results[0]["response"]).to eq("R")
