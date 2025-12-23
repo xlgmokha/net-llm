@@ -11,10 +11,6 @@ http_interactions:
       - application/json
       Content-Type:
       - application/json
-      User-Agent:
-      - net/hippie 1.4.0
-      Accept-Encoding:
-      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Host:
       - localhost:11434
   response:
@@ -24,8 +20,6 @@ http_interactions:
     headers:
       Content-Type:
       - application/json; charset=utf-8
-      Date:
-      - Tue, 23 Dec 2025 18:49:13 GMT
       Transfer-Encoding:
       - chunked
     body:

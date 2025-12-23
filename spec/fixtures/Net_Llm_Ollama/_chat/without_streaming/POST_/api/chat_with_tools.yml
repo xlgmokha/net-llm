@@ -5,9 +5,7 @@ http_interactions:
     uri: http://localhost:11434/api/chat
     body:
       encoding: UTF-8
-      string: '{"model":"gpt-oss","messages":[{"role":"user","content":"What is the
-        weather for New York city?"}],"stream":false,"tools":[{"type":"function","function":{"name":"get_weather","description":"Get
-        weather for a city","parameters":{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}}}]}'
+      string: '{"model":"gpt-oss","messages":[{"role":"user","content":"What is the weather for New York city?"}],"stream":false,"tools":[{"type":"function","function":{"name":"get_weather","description":"Get weather for a city","parameters":{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}}}]}'
     headers:
       Accept:
       - application/json
@@ -32,8 +30,6 @@ http_interactions:
       - '487'
     body:
       encoding: UTF-8
-      string: '{"model":"gpt-oss","created_at":"2025-12-22T21:36:10.770832921Z","message":{"role":"assistant","content":"","thinking":"User
-        asks for weather in New York city. We can call get_weather.","tool_calls":[{"id":"call_z382j2c3","function":{"index":0,"name":"get_weather","arguments":{"city":"New
-        York"}}}]},"done":true,"done_reason":"stop","total_duration":1164651836,"load_duration":110344449,"prompt_eval_count":129,"prompt_eval_duration":202077717,"eval_count":40,"eval_duration":839497744}'
+      string: '{"model":"gpt-oss","created_at":"2025-12-22T21:36:10.770832921Z","message":{"role":"assistant","content":"","thinking":"User asks for weather in New York city. We can call get_weather.","tool_calls":[{"id":"call_z382j2c3","function":{"index":0,"name":"get_weather","arguments":{"city":"New York"}}}]},"done":true,"done_reason":"stop","total_duration":1164651836,"load_duration":110344449,"prompt_eval_count":129,"prompt_eval_duration":202077717,"eval_count":40,"eval_duration":839497744}'
   recorded_at: Mon, 22 Dec 2025 21:36:10 GMT
 recorded_with: VCR 6.3.1

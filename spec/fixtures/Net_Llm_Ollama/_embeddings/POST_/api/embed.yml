@@ -11,10 +11,6 @@ http_interactions:
       - application/json
       Content-Type:
       - application/json
-      User-Agent:
-      - net/hippie 1.4.0
-      Accept-Encoding:
-      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Host:
       - localhost:11434
   response:
@@ -24,10 +20,6 @@ http_interactions:
     headers:
       Content-Type:
       - application/json; charset=utf-8
-      Date:
-      - Mon, 22 Dec 2025 21:36:10 GMT
-      Content-Length:
-      - '50'
     body:
       encoding: UTF-8
       string: '{"error":"this model does not support embeddings"}'
