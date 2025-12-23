@@ -1,0 +1,35 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: http://localhost:11434/api/embed
+    body:
+      encoding: UTF-8
+      string: '{"model":"gpt-oss","input":"Hello world"}'
+    headers:
+      Accept:
+      - application/json
+      Content-Type:
+      - application/json
+      User-Agent:
+      - net/hippie 1.4.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Host:
+      - localhost:11434
+  response:
+    status:
+      code: 501
+      message: Not Implemented
+    headers:
+      Content-Type:
+      - application/json; charset=utf-8
+      Date:
+      - Mon, 22 Dec 2025 21:36:10 GMT
+      Content-Length:
+      - '50'
+    body:
+      encoding: UTF-8
+      string: '{"error":"this model does not support embeddings"}'
+  recorded_at: Mon, 22 Dec 2025 21:36:10 GMT
+recorded_with: VCR 6.3.1

@@ -1,33 +1,16 @@
 # frozen_string_literal: true
 
 RSpec.describe Net::Llm::Ollama do
-  let(:host) { "localhost:11434" }
-  let(:model) { "llama2" }
-  subject(:client) { described_class.new(host: host, model: model) }
+  subject(:client) { described_class.new }
 
   describe "#chat" do
     let(:messages) { [{ role: "user", content: "Hello" }] }
 
     context "without streaming" do
-      let(:response_body) { { message: { content: "Hi" }, done: true }.to_json }
-
-      it "makes a POST request to /api/chat" do
-        stub_request(:post, "http://localhost:11434/api/chat")
-          .with(
-            headers: {
-              "Accept" => "application/json",
-              "Content-Type" => "application/json"
-            },
-            body: hash_including(
-              model: "llama2",
-              messages: messages,
-              stream: false
-            )
-          )
-          .to_return(status: 200, body: response_body)
-
+      it "POST /api/chat", :vcr do
         result = client.chat(messages)
-        expect(result["message"]["content"]).to eq("Hi")
+
+        expect(result["message"]["content"]).to eq("Hello! How can I help you today?")
         expect(result["done"]).to eq(true)
       end
 
@@ -40,7 +23,7 @@ RSpec.describe Net::Llm::Ollama do
         expect(result["body"]).to eq("Server error")
       end
 
-      it "includes tools in request when provided" do
+      it "POST /api/chat with tools", :vcr do
         tools = [{
           type: "function",
           function: {
@@ -55,35 +38,43 @@ RSpec.describe Net::Llm::Ollama do
             }
           }
         }]
-        response_body = { message: { content: "Weather data", tool_calls: [] }, done: true }.to_json
 
-        stub_request(:post, "http://localhost:11434/api/chat")
-          .with(
-            body: hash_including(
-              model: "llama2",
-              messages: messages,
-              tools: tools,
-              stream: false
-            )
-          )
-          .to_return(status: 200, body: response_body)
-
+        messages = [{ role: "user", content: "What is the weather for New York city?" }]
         result = client.chat(messages, tools)
-        expect(result["message"]["content"]).to eq("Weather data")
+
+        expect(result).not_to be_nil
+        expect(result["model"]).to eq("gpt-oss")
+        expect(result["created_at"]).not_to be_empty
+        expect(result["done"]).to be(true)
+        expect(result["done_reason"]).to eq("stop")
+        expect(result["message"]).to eq({
+          "role" => "assistant",
+          "content" => "",
+          "thinking" => "User asks for weather in New York city. We can call get_weather.",
+          "tool_calls" => [{
+            "id" => "call_z382j2c3",
+            "function" => {
+              "index" => 0,
+              "name" => "get_weather",
+              "arguments" => {
+                "city" => "New York"
+              }}
+          }]
+        })
       end
 
       it "omits tools from request when empty array provided" do
         stub_request(:post, "http://localhost:11434/api/chat")
           .with { |req|
             body = JSON.parse(req.body)
-            body["model"] == "llama2" &&
-            body["stream"] == false &&
-            !body.key?("tools")
+            body["model"] == "gpt-oss" &&
+              body["stream"] == false &&
+              !body.key?("tools")
           }
-          .to_return(status: 200, body: { message: { content: "Hi" }, done: true }.to_json)
+            .to_return(status: 200, body: { message: { content: "Hi" }, done: true }.to_json)
 
-        result = client.chat(messages, [])
-        expect(result["message"]["content"]).to eq("Hi")
+          result = client.chat(messages, [])
+          expect(result["message"]["content"]).to eq("Hi")
       end
     end
 
@@ -132,19 +123,19 @@ RSpec.describe Net::Llm::Ollama do
         stub_request(:post, "http://localhost:11434/api/chat")
           .with(
             body: hash_including(
-              model: "llama2",
+              model: "gpt-oss",
               messages: messages,
               tools: tools,
               stream: true
             )
           )
-          .to_return(status: 200, body: response_body)
+            .to_return(status: 200, body: response_body)
 
-        results = []
-        client.chat(messages, tools) { |chunk| results << chunk }
+          results = []
+          client.chat(messages, tools) { |chunk| results << chunk }
 
-        expect(results.size).to eq(2)
-        expect(results[0]["message"]["content"]).to eq("Checking weather")
+          expect(results.size).to eq(2)
+          expect(results[0]["message"]["content"]).to eq("Checking weather")
       end
     end
   end
@@ -163,15 +154,15 @@ RSpec.describe Net::Llm::Ollama do
               "Content-Type" => "application/json"
             },
             body: hash_including(
-              model: "llama2",
+              model: "gpt-oss",
               prompt: prompt,
               stream: false
             )
           )
-          .to_return(status: 200, body: response_body)
+            .to_return(status: 200, body: response_body)
 
-        result = client.generate(prompt)
-        expect(result["response"]).to eq("Roses are red")
+          result = client.generate(prompt)
+          expect(result["response"]).to eq("Roses are red")
       end
     end
 
@@ -197,60 +188,78 @@ RSpec.describe Net::Llm::Ollama do
     end
   end
 
-  describe "#embeddings" do
-    let(:input) { "Hello world" }
-    let(:response_body) { { embeddings: [[0.1, 0.2, 0.3]] }.to_json }
-
-    it "makes a POST request to /api/embed" do
-      stub_request(:post, "http://localhost:11434/api/embed")
-        .with(
-          headers: {
-            "Accept" => "application/json",
-            "Content-Type" => "application/json"
-          },
-          body: hash_including(
-            model: "llama2",
-            input: input
-          )
-        )
-        .to_return(status: 200, body: response_body)
-
-      result = client.embeddings(input)
-      expect(result["embeddings"]).to eq([[0.1, 0.2, 0.3]])
+  describe "#embeddings", :vcr do
+    it "POST /api/embed", :vcr do
+      result = client.embeddings("Hello world")
+      expect(result).to eq({"code" => "501", "body" => "{\"error\":\"this model does not support embeddings\"}"})
     end
   end
 
   describe "#tags" do
-    let(:response_body) { { models: [{ name: "llama2" }] }.to_json }
-
-    it "makes a GET request to /api/tags" do
-      stub_request(:get, "http://localhost:11434/api/tags")
-        .with(headers: { "Accept" => "application/json" })
-        .to_return(status: 200, body: response_body)
-
+    it "GET /api/tags", :vcr do
       result = client.tags
+
       expect(result["models"]).to be_an(Array)
-      expect(result["models"][0]["name"]).to eq("llama2")
+      expect(result["models"][0]["name"]).to eq("devstral-2:123b")
     end
   end
 
   describe "#show" do
-    let(:model_name) { "llama2" }
-    let(:response_body) { { modelfile: "FROM llama2" }.to_json }
+    let(:model_name) { "gpt-oss" }
 
-    it "makes a POST request to /api/show" do
-      stub_request(:post, "http://localhost:11434/api/show")
-        .with(
-          headers: {
-            "Accept" => "application/json",
-            "Content-Type" => "application/json"
-          },
-          body: hash_including(name: model_name)
-        )
-        .to_return(status: 200, body: response_body)
-
+    it "POST /api/show", :vcr do
       result = client.show(model_name)
-      expect(result["modelfile"]).to eq("FROM llama2")
+
+      expect(result["license"]).to_not be_nil
+      expect(result["license"]).to_not be_empty
+      expect(result["modelfile"]).to_not be_empty
+      expect(result["parameters"]).to eq("temperature                    1")
+      expect(result["template"]).to_not be_empty
+      expect(result["details"]).to eq({
+        "parent_model" => "",
+        "format" => "gguf",
+        "family" => "gptoss",
+        "families" => ["gptoss"],
+        "parameter_size" => "20.9B",
+        "quantization_level" => "MXFP4"
+      })
+      expect(result["model_info"]).to eq({
+        "general.architecture" => "gptoss",
+        "general.file_type" => 4,
+        "general.parameter_count" => 20914757184,
+        "general.quantization_version" => 2,
+        "gptoss.attention.head_count" => 64,
+        "gptoss.attention.head_count_kv" => 8,
+        "gptoss.attention.key_length" => 64,
+        "gptoss.attention.layer_norm_rms_epsilon" => 1.0e-05,
+        "gptoss.attention.sliding_window" => 128,
+        "gptoss.attention.value_length" => 64,
+        "gptoss.block_count" => 24,
+        "gptoss.context_length" => 131072,
+        "gptoss.embedding_length" => 2880,
+        "gptoss.expert_count" => 32,
+        "gptoss.expert_used_count" => 4,
+        "gptoss.feed_forward_length" => 2880,
+        "gptoss.rope.freq_base" => 150000,
+        "gptoss.rope.scaling.factor" => 32,
+        "gptoss.rope.scaling.original_context_length" => 4096,
+        "tokenizer.ggml.add_bos_token" => false,
+        "tokenizer.ggml.add_eos_token" => false,
+        "tokenizer.ggml.add_padding_token" => false,
+        "tokenizer.ggml.bos_token_id" => 199998,
+        "tokenizer.ggml.eos_token_id" => 199999,
+        "tokenizer.ggml.eos_token_ids" => nil,
+        "tokenizer.ggml.merges" => nil,
+        "tokenizer.ggml.model" => "gpt2",
+        "tokenizer.ggml.padding_token_id" => 199999,
+        "tokenizer.ggml.pre" => "default",
+        "tokenizer.ggml.scores" => nil,
+        "tokenizer.ggml.token_type" => nil,
+        "tokenizer.ggml.tokens" => nil
+      })
+      expect(result["capabilities"]).to match_array(["completion", "tools", "thinking"])
+      expect(result["modified_at"]).to eq("2025-12-01T17:04:25.989063821-07:00")
+      expect(result["tensors"]).to_not be_empty
     end
   end
 end
