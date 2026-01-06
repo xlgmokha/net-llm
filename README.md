@@ -235,7 +235,7 @@ To install this gem onto your local machine, run `bundle exec rake install`. To 
 
 ## Contributing
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/xlgmokha/net-llm.
+Send me an email. For instructions see https://git-send-email.io/.
 
 ## License
 
