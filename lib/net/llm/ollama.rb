@@ -31,9 +31,9 @@ module Net
 
             content += delta_content if delta_content
             thinking += delta_thinking if delta_thinking
+            tool_calls += normalize_tool_calls(msg["tool_calls"]) if msg["tool_calls"]
 
             if chunk["done"]
-              tool_calls = normalize_tool_calls(msg["tool_calls"])
               block.call({
                 type: :complete,
                 content: content,
