@@ -5,7 +5,7 @@ module Net
     class Anthropic
       attr_reader :api_key, :model, :http
 
-      def initialize(api_key:, model: "claude-3-5-sonnet-20241022", http: Net::Llm.http)
+      def initialize(api_key:, model: "claude-sonnet-4-20250514", http: Net::Llm.http)
         @api_key = api_key
         @model = model
         @http = http
