@@ -1,0 +1,56 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://us-east5-aiplatform.googleapis.com/v1/projects/<GCP_PROJECT>/locations/us-east5/publishers/anthropic/models/claude-opus-4-5@20251101:rawPredict
+    body:
+      encoding: UTF-8
+      string: '{"anthropic_version":"vertex-2023-10-16","max_tokens":1024,"messages":[{"role":"user","content":"Hello"}],"stream":false}'
+    headers:
+      Accept:
+      - application/json
+      Content-Type:
+      - application/json
+      User-Agent:
+      - net/hippie 1.4.0
+      Authorization:
+      - "<BEARER_TOKEN>"
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Host:
+      - us-east5-aiplatform.googleapis.com
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
+      Content-Type:
+      - application/json
+      Date:
+      - Wed, 07 Jan 2026 00:22:03 GMT
+      Request-Id:
+      - req_vrtx_011CWs4bARQpr2gfBaUuLy2V
+      Vary:
+      - Origin
+      - Referer
+      - X-Origin
+      Server:
+      - scaffolding on HTTPServer2
+      X-Xss-Protection:
+      - '0'
+      X-Frame-Options:
+      - SAMEORIGIN
+      X-Content-Type-Options:
+      - nosniff
+      Alt-Svc:
+      - h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+      Transfer-Encoding:
+      - chunked
+    body:
+      encoding: ASCII-8BIT
+      string: '{"model":"claude-opus-4-5-20251101","id":"msg_vrtx_01E76LkjuR5s5LW7iMNvsfuQ","type":"message","role":"assistant","content":[{"type":"text","text":"Hello!
+        How are you doing today? Is there something I can help you with?"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":8,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":20}}'
+  recorded_at: Wed, 07 Jan 2026 00:22:04 GMT
+recorded_with: VCR 6.3.1
