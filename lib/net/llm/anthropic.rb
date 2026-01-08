@@ -5,7 +5,7 @@ module Net
     class Anthropic
       attr_reader :api_key, :model
 
-      def initialize(api_key:, model: "claude-sonnet-4-20250514", http: Net::Llm.http)
+      def initialize(api_key: ENV.fetch("ANTHROPIC_API_KEY"), model: ENV.fetch("ANTHROPIC_MODEL", "claude-sonnet-4-20250514"), http: Net::Llm.http)
         @api_key = api_key
         @model = model
         @claude = Claude.new(
