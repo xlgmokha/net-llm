@@ -5,7 +5,7 @@ module Net
     class OpenAI
       attr_reader :api_key, :base_url, :model, :http
 
-      def initialize(api_key: ENV.fetch("OPENAI_API_KEY"), base_url: ENV.fetch("OPENAI_BASE_URL", "https://api.openai.com/v1"), model: ENV.fetch("OPENAI_MODEL", "gpt-4o-mini"), http: Net::Llm.http)
+      def initialize(api_key: ENV.fetch("OPENAI_API_KEY"), base_url: ENV.fetch("OPENAI_BASE_URL", "https://api.openai.com/v1"), model: "gpt-4o-mini", http: Net::Llm.http)
         @api_key = api_key
         @base_url = base_url
         @model = model

@@ -5,7 +5,7 @@ module Net
     class VertexAI
       attr_reader :project_id, :region, :model
 
-      def initialize(project_id: ENV.fetch("GOOGLE_CLOUD_PROJECT"), region: ENV.fetch("GOOGLE_CLOUD_REGION", "us-east5"), model: ENV.fetch("VERTEX_AI_MODEL", "claude-opus-4-5@20251101"), http: Net::Llm.http)
+      def initialize(project_id: ENV.fetch("GOOGLE_CLOUD_PROJECT"), region: ENV.fetch("GOOGLE_CLOUD_REGION", "us-east5"), model: "claude-sonnet-4-20250514", http: Net::Llm.http)
         @project_id = project_id
         @region = region
         @model = model

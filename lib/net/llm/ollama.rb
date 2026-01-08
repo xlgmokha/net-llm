@@ -5,7 +5,7 @@ module Net
     class Ollama
       attr_reader :host, :model, :http
 
-      def initialize(host: ENV.fetch("OLLAMA_HOST", "localhost:11434"), model: ENV.fetch("OLLAMA_MODEL", "gpt-oss"), http: Net::Llm.http)
+      def initialize(host: ENV.fetch("OLLAMA_HOST", "localhost:11434"), model: "gpt-oss", http: Net::Llm.http)
         @host = host
         @model = model
         @http = http
