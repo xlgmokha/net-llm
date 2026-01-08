@@ -82,7 +82,7 @@ module Net
         stop_reason = :end_turn
 
         http.post("#{base_url}/chat/completions", headers: headers, body: body) do |response|
-          raise "HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
+          raise "HTTP #{response.code}: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
 
           buffer = ""
           response.read_body do |chunk|
