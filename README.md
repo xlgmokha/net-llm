@@ -1,6 +1,6 @@
 # Net::Llm
 
-A minimal Ruby gem providing interfaces to connect to OpenAI, Ollama, and Anthropic (Claude) LLM APIs.
+A minimal Ruby gem providing interfaces to connect to OpenAI, Ollama, Anthropic (Claude), and VertexAI LLM APIs.
 
 ## Installation
 
@@ -144,7 +144,7 @@ require 'net/llm'
 
 client = Net::Llm::Anthropic.new(
   api_key: ENV['ANTHROPIC_API_KEY'],
-  model: 'claude-3-5-sonnet-20241022'
+  model: 'claude-sonnet-4-20250514'
 )
 
 messages = [
@@ -194,6 +194,54 @@ tools = [
 response = client.messages(messages, tools: tools)
 ```
 
+### VertexAI
+
+```ruby
+require 'net/llm'
+
+client = Net::Llm::VertexAI.new(
+  project_id: ENV['GOOGLE_CLOUD_PROJECT'],
+  region: ENV.fetch('GOOGLE_CLOUD_REGION', 'us-east5'),
+  model: 'claude-opus-4-5@20251101'
+)
+
+messages = [
+  { role: 'user', content: 'Hello!' }
+]
+
+response = client.messages(messages)
+puts response.dig('content', 0, 'text')
+```
+
+Uses Application Default Credentials (ADC) for authentication. Run `gcloud auth application-default login` to configure.
+
+### Unified Fetch Interface
+
+All providers support a unified `fetch` method with a normalized response format:
+
+```ruby
+result = client.fetch(messages, tools)
+
+result[:type]        # :complete
+result[:content]     # "Response text"
+result[:thinking]    # Extended thinking (Claude only)
+result[:tool_calls]  # [{ id:, name:, arguments: }]
+result[:stop_reason] # :end_turn, :tool_use, :max_tokens
+```
+
+#### Streaming
+
+```ruby
+client.fetch(messages, tools) do |chunk|
+  case chunk[:type]
+  when :delta
+    print chunk[:content]
+  when :complete
+    puts "\nDone: #{chunk[:stop_reason]}"
+  end
+end
+```
+
 ## Error Handling
 
 All non-streaming API methods return error information as a hash when requests fail:
@@ -226,6 +274,9 @@ Streaming methods still raise exceptions on HTTP errors.
 
 ### Anthropic (Claude)
 - `/v1/messages` (with streaming and tools)
+
+### VertexAI
+- Claude models via Google Cloud AI Platform (with streaming and tools)
 
 ## Development
 

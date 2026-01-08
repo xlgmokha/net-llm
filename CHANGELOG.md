@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.5.0] - 2025-01-07
+
 ### Added
 - VertexAI provider for Claude models via Google Cloud
   - Uses Application Default Credentials (ADC) for authentication
@@ -8,12 +10,26 @@
 - Unified `fetch(messages, tools = [], &block)` method across all providers
   - Normalized response format with `:delta` and `:complete` types
   - Consistent `tool_calls` structure: `{ id:, name:, arguments: }`
+  - Thinking content support in streaming responses
 - Claude class for shared Anthropic protocol logic
+  - Automatic system message extraction from messages array
+  - Message normalization for tool results and tool_calls
+- Environment variable support for provider configuration
+  - `OLLAMA_HOST` for Ollama (default: localhost:11434)
+  - `OPENAI_API_KEY` and `OPENAI_BASE_URL` for OpenAI
+  - `ANTHROPIC_API_KEY` for Anthropic
+  - `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_REGION` for VertexAI
 
 ### Changed
 - Refactored Anthropic provider to delegate to Claude class
 - Refactored VertexAI provider to delegate to Claude class
 - Updated default Anthropic model to claude-sonnet-4-20250514
+- Updated default VertexAI model to claude-opus-4-5@20251101
+
+### Fixed
+- Fixed streaming tool_calls accumulation in Ollama provider
+- Fixed error responses to include response body for debugging
+- Fixed VertexAI model name format (@ separator instead of -)
 
 ## [0.4.0] - 2025-10-15
 ### Added
