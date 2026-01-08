@@ -119,7 +119,7 @@ module Net
 
       def stream_request(url, payload, &block)
         http.post(url, body: payload) do |response|
-          raise "HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
+          raise "HTTP #{response.code}: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
 
           buffer = ""
           response.read_body do |chunk|
