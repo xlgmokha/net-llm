@@ -17,7 +17,7 @@ module Net
         @headers_source.respond_to?(:call) ? @headers_source.call : @headers_source
       end
 
-      def messages(messages, system: nil, max_tokens: 1024, tools: nil, &block)
+      def messages(messages, system: nil, max_tokens: 65536, tools: nil, &block)
         payload = build_payload(messages, system, max_tokens, tools, block_given?)
 
         if block_given?
