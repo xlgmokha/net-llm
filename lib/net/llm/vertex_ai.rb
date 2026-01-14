@@ -31,7 +31,9 @@ module Net
       end
 
       def access_token
-        @access_token ||= `gcloud auth application-default print-access-token`.strip
+        ENV.fetch("GOOGLE_OAUTH_ACCESS_TOKEN") do
+          `gcloud auth application-default print-access-token`.strip
+        end
       end
     end
   end
