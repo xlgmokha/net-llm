@@ -1,5 +1,16 @@
 ## [Unreleased]
 
+## [0.6.0] - 2025-01-14
+
+### Added
+- `GOOGLE_OAUTH_ACCESS_TOKEN` environment variable support for VertexAI provider
+  - Token is fetched fresh on each request (no memoization) for long-running processes
+  - Falls back to `gcloud auth application-default print-access-token` when not set
+
+### Changed
+- Increased default `max_tokens` from 1024 to 65536 for Claude models
+  - Matches Claude Opus 4.5 / Sonnet 4 max output capacity
+
 ## [0.5.0] - 2025-01-07
 
 ### Added
