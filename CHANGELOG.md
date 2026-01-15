@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+## [0.6.1] - 2025-01-14
+
+### Fixed
+- Reduced default `max_tokens` from 65536 to 64000 for Claude models
+  - Fixes HTTP 400 errors on Vertex AI which caps at 64000
+
 ## [0.6.0] - 2025-01-14
 
 ### Added
